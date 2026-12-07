@@ -42,7 +42,6 @@ const tools = [
   { name: "SEO & GEO (AI Search)", cat: "marketing" },
   { name: "Shopify CRO", cat: "marketing" },
   { name: "Webflow", cat: "marketing" },
-  { name: "Canva", cat: "marketing" },
   { name: "Instantly", cat: "marketing" },
   { name: "Hiring Coordination", cat: "people" },
   { name: "Onboarding Systems", cat: "people" },
@@ -54,47 +53,47 @@ const tools = [
 
 export default function TechStack() {
   const [active, setActive] = useState("all");
-  const headerRef = useRef(null);
-  const hInView = useInView(headerRef, { once: true, margin: "-50px" });
-
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
   const filtered = active === "all" ? tools : tools.filter((t) => t.cat === active);
 
   return (
-    <section id="stack" className="relative py-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          ref={headerRef}
-          initial={{ opacity: 0, y: 20 }}
-          animate={hInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-10"
-        >
-          <span className="font-mono text-xs text-[#52525B] tracking-widest uppercase block mb-2">
-            Stack
-          </span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA] tracking-tight">
-            Capability matrix
-          </h2>
-        </motion.div>
+    <section ref={ref} id="stack" className="bg-[#F7F2EA] py-16 sm:py-20">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="border-t border-[#D8D2C8] pt-10 mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="font-mono text-xs text-[#8C8580] uppercase tracking-widest mb-1">Tools & stack</p>
+            <h2 className="font-display font-black text-[#0C0B09] text-3xl sm:text-4xl">Capability matrix</h2>
+          </motion.div>
+        </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-1.5 mb-8">
+        {/* Filter tabs */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-wrap gap-2 mb-8"
+        >
           {categories.map((c) => (
             <button
               key={c.id}
               onClick={() => setActive(c.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors border ${
                 active === c.id
-                  ? "bg-[#1C1C1E] text-[#FAFAFA] border-[#27272A]"
-                  : "text-[#52525B] border-[#1C1C1E] hover:text-[#A1A1AA] hover:border-[#27272A]"
+                  ? "bg-[#0C0B09] text-[#F7F2EA] border-[#0C0B09]"
+                  : "text-[#8C8580] border-[#D8D2C8] hover:border-[#0C0B09] hover:text-[#0C0B09]"
               }`}
             >
               {c.label}
             </button>
           ))}
-        </div>
+        </motion.div>
 
-        {/* Tools */}
+        {/* Tags */}
         <motion.div layout className="flex flex-wrap gap-2">
           <AnimatePresence mode="popLayout">
             {filtered.map((t) => (
@@ -105,7 +104,7 @@ export default function TechStack() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.15 }}
-                className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[#1C1C1E] bg-[#0E0E10] text-[#71717A] hover:border-[#27272A] hover:text-[#A1A1AA] transition-colors cursor-default"
+                className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[#D8D2C8] bg-[#EDE8DF] text-[#8C8580] hover:border-[#E85D04] hover:text-[#E85D04] transition-colors cursor-default"
               >
                 {t.name}
               </motion.span>
@@ -113,7 +112,7 @@ export default function TechStack() {
           </AnimatePresence>
         </motion.div>
 
-        <p className="font-mono text-[10px] text-[#3f3f46] mt-5">
+        <p className="font-mono text-[10px] text-[#8C8580] mt-5">
           {filtered.length} of {tools.length} tools
         </p>
       </div>
