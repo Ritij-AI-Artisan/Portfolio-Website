@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SplitReveal, FadeUp, ArrowCircle, EASE } from "./anim";
 import { scrollToId } from "./SmoothScroll";
 
-const EMAIL = "ritijsrivastava@icloud.com";
+const EMAIL = "ritij.sri@ritij.in";
 
 export default function Footer() {
   const nameRef = useRef(null);

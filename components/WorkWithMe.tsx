@@ -11,7 +11,7 @@ export default function WorkWithMe() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("ritijsrivastava@icloud.com");
+      await navigator.clipboard.writeText("ritij.sri@ritij.in");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { setCopied(false); }
@@ -125,7 +125,7 @@ export default function WorkWithMe() {
                 >
                   <div className="text-left">
                     <p className="font-display font-semibold text-sm text-[#0C0B09]">Email</p>
-                    <p className="font-mono text-[10px] text-[#8C8580]">{copied ? "Copied ✓" : "ritijsrivastava@icloud.com"}</p>
+                    <p className="font-mono text-[10px] text-[#8C8580]">{copied ? "Copied ✓" : "ritij.sri@ritij.in"}</p>
                   </div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C8580" strokeWidth="2.5" className="group-hover:stroke-[#E85D04] transition-colors">
                     <rect x="9" y="9" width="13" height="13" rx="2" />

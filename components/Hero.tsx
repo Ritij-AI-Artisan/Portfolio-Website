@@ -48,9 +48,6 @@ export default function Hero() {
 
         {/* Name lockup */}
         <motion.div style={{ y: nameY }} className="relative z-20">
-          <motion.span {...up(0)} className="block font-mono text-[11px] text-white/60 tracking-widest mb-1">
-            &lt;h1&gt;
-          </motion.span>
           <h1 className="font-display font-bold text-white uppercase tracking-[-0.03em] select-none">
             <span className="block overflow-hidden leading-[0.86]">
               <motion.span
@@ -73,9 +70,6 @@ export default function Hero() {
               </motion.span>
             </span>
           </h1>
-          <motion.span {...up(0.2)} className="block font-mono text-[11px] text-white/60 tracking-widest mt-1">
-            &lt;/h1&gt;
-          </motion.span>
         </motion.div>
 
         {/* Portrait */}
