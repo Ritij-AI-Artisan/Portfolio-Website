@@ -1,103 +1,185 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { EASE, introDelay, ArrowCircle } from "./anim";
+import { scrollToId } from "./SmoothScroll";
+
+const logos = ["mitigata", "urbanmatch", "prodg", "zarplabs"];
 
 export default function Hero() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
+  const ref = useRef<HTMLElement>(null);
+  const [base] = useState(introDelay);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
+  const nameY = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
 
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
+  const sy = useSpring(my, { stiffness: 60, damping: 18 });
+
+  const onMove = (e: React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set(((e.clientX - r.left) / r.width - 0.5) * 14);
+    my.set(((e.clientY - r.top) / r.height - 0.5) * 10);
   };
 
+  const up = (d: number) => ({
+    initial: { opacity: 0, y: 28 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, ease: EASE, delay: base + d },
+  });
+
   return (
-    <section ref={ref} className="relative overflow-hidden">
-      {/* Orange hero panel — full width */}
-      <div className="bg-[#E85D04] w-full relative">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20">
-          {/* Role label */}
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-mono text-xs text-[#111110]/60 uppercase tracking-widest pt-6 pb-4"
-          >
-            GTM Engineer &amp; AI Systems Builder
-          </motion.p>
+    <section
+      ref={ref}
+      aria-label="Introduction"
+      className="relative bg-[#E85D04] p-2.5 sm:p-3 lg:h-screen lg:min-h-[680px] flex flex-col lg:flex-row gap-3"
+    >
+      {/* ── LEFT — orange stage ── */}
+      <div
+        onMouseMove={onMove}
+        className="relative flex-1 min-w-0 overflow-hidden rounded-[22px] flex flex-col pt-20 lg:pt-24 px-3 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_90%,#ff7a1f_0%,transparent_60%)] pointer-events-none" />
 
-          {/* Layout: photo left on desktop, stacked on mobile */}
-          <div className="flex flex-col lg:flex-row lg:items-end lg:gap-0">
-            {/* Photo */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.15 }}
-              className="relative w-full lg:w-[42%] shrink-0"
-            >
-              <div className="relative w-72 sm:w-80 lg:w-full max-w-sm mx-auto lg:mx-0 aspect-[3/4] rounded-t-2xl overflow-hidden">
-                <Image
-                  src="/profile.jpg"
-                  alt="Ritij Srivastava"
-                  fill
-                  className="object-cover object-[center_10%]"
-                  priority
-                  sizes="(max-width: 1024px) 320px, 42vw"
-                />
-              </div>
-            </motion.div>
-
-            {/* Name — big display text */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={inView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:pl-8 pb-6 lg:pb-10 pt-4 lg:pt-0 self-end"
-            >
-              <h1 className="font-display font-black text-[#F7F2EA] uppercase leading-[0.88] tracking-tight"
-                style={{ fontSize: "clamp(60px, 12vw, 150px)" }}>
-                Ritij<br />Srivastava
-              </h1>
-            </motion.div>
-          </div>
-        </div>
-      </div>
-
-      {/* Cream section below orange */}
-      <div className="bg-[#F7F2EA]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="flex flex-col sm:flex-row sm:items-center gap-5"
-          >
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={() => scrollTo("#systems")}
-                className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#0C0B09] text-[#F7F2EA] font-display font-semibold text-sm rounded-full hover:bg-[#E85D04] transition-colors"
+        {/* Name lockup */}
+        <motion.div style={{ y: nameY }} className="relative z-20">
+          <motion.span {...up(0)} className="block font-mono text-[11px] text-white/60 tracking-widest mb-1">
+            &lt;h1&gt;
+          </motion.span>
+          <h1 className="font-display font-bold text-white uppercase tracking-[-0.03em] select-none">
+            <span className="block overflow-hidden leading-[0.86]">
+              <motion.span
+                className="block text-[27vw] lg:text-[14.5vw]"
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1, ease: EASE, delay: base }}
               >
-                View my work
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </button>
-              <Link
-                href="mailto:ritijsrivastava@icloud.com"
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#D8D2C8] text-[#0C0B09] font-display font-semibold text-sm rounded-full hover:border-[#0C0B09] transition-colors"
+                Ritij
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden leading-[0.95]">
+              <motion.span
+                className="block text-[10.6vw] lg:text-[5.6vw] text-white/90"
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1, ease: EASE, delay: base + 0.1 }}
               >
-                Get in touch
-              </Link>
+                Srivastava
+              </motion.span>
+            </span>
+          </h1>
+          <motion.span {...up(0.2)} className="block font-mono text-[11px] text-white/60 tracking-widest mt-1">
+            &lt;/h1&gt;
+          </motion.span>
+        </motion.div>
+
+        {/* Portrait */}
+        <motion.div
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: EASE, delay: base + 0.15 }}
+          style={{ y: photoY }}
+          className="relative z-10 mt-4 -mx-3 sm:-mx-6 aspect-[4/5] sm:aspect-square lg:aspect-auto lg:m-0 lg:absolute lg:right-0 lg:bottom-0 lg:w-[58%] lg:h-[74%]"
+        >
+          <motion.div style={{ x: sx, y: sy }} className="absolute -inset-3">
+            <Image
+              src="/profile.jpg"
+              alt="Ritij Srivastava"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover object-[50%_20%] [mask-image:linear-gradient(to_bottom,transparent_0%,black_18%,black_58%,transparent_92%)] lg:[mask-image:radial-gradient(ellipse_62%_72%_at_58%_62%,black_45%,transparent_88%)]"
+            />
+          </motion.div>
+        </motion.div>
+
+        {/* Bottom-left: role, CTAs, trust */}
+        <div className="relative z-20 -mt-24 lg:mt-auto pb-5 lg:pb-7 lg:max-w-[44%]">
+          <motion.div {...up(0.3)} className="flex items-center gap-3 mb-5">
+            <span className="w-8 h-px bg-white/70" />
+            <span className="font-mono text-[11px] text-white uppercase tracking-[0.18em]">
+              GTM Engineer &amp; AI Systems Builder
+            </span>
+          </motion.div>
+
+          <motion.div {...up(0.38)} className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
+            <button
+              onClick={() => scrollToId("#systems")}
+              className="group inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 bg-white text-[#0C0B09] font-display font-semibold text-sm rounded-full hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-shadow"
+            >
+              View my work
+              <ArrowCircle />
+            </button>
+            <button
+              onClick={() => scrollToId("#contact")}
+              className="relative font-display font-semibold text-sm text-white after:absolute after:left-0 after:-bottom-1 after:h-px after:w-full after:bg-white after:origin-right after:scale-x-100 hover:after:scale-x-0 after:transition-transform"
+            >
+              Get in touch
+            </button>
+          </motion.div>
+
+          <motion.div {...up(0.46)} className="flex items-center gap-3">
+            <div className="flex -space-x-2.5">
+              {logos.map((l) => (
+                <span key={l} className="relative w-9 h-9 rounded-full bg-white border-2 border-[#E85D04] overflow-hidden">
+                  <Image src={`/logos/${l}.png`} alt={l} fill sizes="36px" className="object-contain p-1" />
+                </span>
+              ))}
+              <span className="w-9 h-9 rounded-full bg-[#0C0B09] border-2 border-[#E85D04] flex items-center justify-center font-mono text-[10px] text-white">
+                +2
+              </span>
             </div>
+            <p className="font-body text-xs text-white/85 leading-snug max-w-[180px]">
+              Trusted by founders &amp; operators across 6 startups
+            </p>
           </motion.div>
         </div>
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="border-t border-[#D8D2C8]" />
-        </div>
       </div>
+
+      {/* ── RIGHT — cream card ── */}
+      <motion.div
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay: base + 0.1 }}
+        className="relative lg:w-[36%] xl:w-[34%] shrink-0 bg-[#F7F2EA] rounded-[22px] flex flex-col p-6 sm:p-8 lg:pt-24"
+      >
+        <p className="font-display font-semibold text-[#0C0B09] leading-[1.15] text-[26px] sm:text-[30px] xl:text-[34px] tracking-tight">
+          Hi, I&apos;m <span className="text-[#E85D04]">Ritij</span>. I build{" "}
+          <span className="text-[#E85D04]">fast, automated</span> GTM systems for founders and startups.
+        </p>
+
+        <div className="flex-1 min-h-10" />
+
+        <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-[0.2em] mb-3">Résumé</p>
+        <div className="bg-[#EDE8DF] rounded-2xl p-5 mb-4 border border-[#D8D2C8]/60">
+          <p className="font-display font-bold text-[#0C0B09] text-lg leading-tight">Ritij Srivastava</p>
+          <p className="font-body text-xs text-[#8C8580] mb-5">GTM Engineer · Founder&apos;s Office · AI Automation</p>
+          <Link
+            href="/Resume-Ritij.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center justify-between w-full pl-5 pr-1.5 py-1.5 bg-[#0C0B09] text-white font-display font-semibold text-sm rounded-full"
+          >
+            Download CV
+            <ArrowCircle />
+          </Link>
+        </div>
+        <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-[0.18em] mb-4">PDF · 1 page</p>
+
+        <div className="flex items-center gap-2">
+          <span className="relative flex w-2 h-2">
+            <span className="absolute inline-flex w-full h-full rounded-full bg-[#E85D04] opacity-75 animate-ping" />
+            <span className="relative inline-flex w-2 h-2 rounded-full bg-[#E85D04]" />
+          </span>
+          <span className="font-mono text-[11px] text-[#E85D04] uppercase tracking-[0.18em]">Available for work</span>
+        </div>
+        <p className="font-body text-sm text-[#8C8580] mt-1">Full-time remote · US &amp; UK hours</p>
+      </motion.div>
     </section>
   );
 }

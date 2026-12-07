@@ -1,216 +1,199 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { motion, AnimatePresence, useScroll, useTransform, type MotionValue } from "framer-motion";
+import Image from "next/image";
+import { projects, type Project } from "@/lib/data";
+import { SplitReveal, FadeUp, ArrowCircle, EASE } from "./anim";
+import { scrollToId } from "./SmoothScroll";
 
-const projects = [
-  {
-    id: 1,
-    number: "01",
-    title: "End-to-End HubSpot CRM & 40-SDR Revenue Engine",
-    type: "CRM Architecture",
-    metric: "₹4 Cr+ deal pool · 40 SDRs automated",
-    summary: "Architected Mitigata's entire HubSpot CRM from scratch, cleaned legacy data, and built Claude Code routines automating daily EOD reporting across a 40-SDR org.",
-    stack: ["HubSpot CRM", "Claude Code", "Sales Ops", "Data Engineering"],
-    outcomes: "₹4 Cr+ standalone deal pool. Full 40-SDR org on clean, automated CRM with real-time leadership dashboards.",
-    nodeFlow: ["Legacy Data Purge", "HubSpot Schema", "SDR Activity Capture", "Claude EOD Automation", "VP/CBO Dashboards"],
-  },
-  {
-    id: 2,
-    number: "02",
-    title: "9 Signal-Based GTM Plays & ThreatOMeter Launch",
-    type: "Signal GTM",
-    metric: "50+ RFQs in 30 days · 9 plays live",
-    summary: "Built 9 trigger-based GTM motions around cyber breaches, funding rounds, IPO filings, and Product Hunt launches — plus 0-to-1 GTM for ThreatOMeter.",
-    stack: ["Signal Intelligence", "ThreatOMeter", "Outbound Sequencing", "Reddit GTM"],
-    outcomes: "50+ qualified leads in 30 days. 9 repeatable signal-based GTM motions in production.",
-    nodeFlow: ["CVE / Breach Feeds", "Signal Enrichment", "Account Prioritization", "Community GTM", "50+ RFQs"],
-  },
-  {
-    id: 3,
-    number: "03",
-    title: "GenAdvisor — VAPI Voice AI & Multi-Channel GTM",
-    type: "Voice AI · US Pipeline",
-    metric: "+2% revenue uplift in 90 days",
-    summary: "Deployed VAPI AI voice qualification agents, personalized multi-channel outreach, and automated HubSpot scheduling for a US-based financial consultancy.",
-    stack: ["VAPI Voice Agents", "HubSpot CRM", "LinkedIn Outreach", "Email Sequencing"],
-    outcomes: "+2% revenue uplift in 90 days. Fully automated lead qualification pipeline for a US client.",
-    nodeFlow: ["Multi-Channel Outreach", "VAPI Voice Qualification", "Calendar Booking", "HubSpot Pipeline"],
-  },
-  {
-    id: 4,
-    number: "04",
-    title: "UrbanMatch Founding Team — Full Ops Build",
-    type: "Founding Ops",
-    metric: "2,069 users · 413 matches · 41 events",
-    summary: "Joined as 1 of 4 founding team members. Owned GTM, BD, event ops, investor pitching, and built the brand from zero — including 41 offline events.",
-    stack: ["GTM", "BD & Partnerships", "Event Operations", "Brand Building"],
-    outcomes: "2,069 platform users. 413 matches made. 41 events. Full investor pitch deck and business case.",
-    nodeFlow: ["Brand Zero → Launch", "Event Ops (41)", "BD Partnerships", "User Acquisition", "Investor Prep"],
-  },
-  {
-    id: 5,
-    number: "05",
-    title: "PRODG Global — Operations Manager",
-    type: "Executive Ops",
-    metric: "Process automation · Risk management",
-    summary: "Owned cross-functional ops for PRODG's B2B operations — governance frameworks, process design, risk & compliance, and hiring coordination across global teams.",
-    stack: ["Process Design", "Risk & Compliance", "Odoo ERP", "Cross-functional Ops"],
-    outcomes: "Governance workflows deployed. Hiring and onboarding systems built. KPI dashboards live.",
-    nodeFlow: ["Governance Workflows", "Odoo ERP Integration", "Risk Frameworks", "KPI Tracking"],
-  },
-  {
-    id: 6,
-    number: "06",
-    title: "Zarp Labs — AI Automation & CRM Systems",
-    type: "AI Automation",
-    metric: "Full-stack GTM systems",
-    summary: "Built end-to-end GTM and automation systems — including CRM buildouts, outbound automation with n8n/Make.com, and AI-assisted workflows for client acquisition.",
-    stack: ["n8n", "Make.com", "HubSpot", "AI Automation"],
-    outcomes: "Production-grade automation systems. CRM fully operational. Outbound engine live.",
-    nodeFlow: ["n8n / Make Automation", "CRM Architecture", "Outbound Engine", "AI Workflows"],
-  },
-  {
-    id: 7,
-    number: "07",
-    title: "Vertaflow — Shopify Growth & Meta Ads",
-    type: "D2C Growth",
-    metric: "CRO + paid acquisition",
-    summary: "Drove Shopify store optimization, Meta Ads campaigns, and email marketing for a D2C brand — focused on CRO, conversion funnels, and paid acquisition.",
-    stack: ["Meta Ads", "Shopify CRO", "Email Marketing", "Canva"],
-    outcomes: "Conversion rate improved. Meta campaigns profitable. Email automation live.",
-    nodeFlow: ["Shopify CRO Audit", "Meta Ads Campaigns", "Email Sequences", "Performance Dashboards"],
-  },
-];
+function Card({
+  p,
+  i,
+  total,
+  progress,
+  onOpen,
+}: {
+  p: Project;
+  i: number;
+  total: number;
+  progress: MotionValue<number>;
+  onOpen: (p: Project) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1.25, 1]);
+  const scale = useTransform(progress, [i / total, 1], [1, 1 - (total - i) * 0.025]);
+  const [isLg, setIsLg] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsLg(mq.matches);
+    const on = () => setIsLg(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
-function ProjectCard({ project, index, onOpen }: { project: typeof projects[0]; index: number; onOpen: (p: typeof projects[0]) => void }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const tone = p.dark
+    ? { bg: "bg-[#111110]", ink: "text-[#F7F2EA]", muted: "text-[#8C8580]", tag: "border-[#2A2926] text-[#D8D2C8]", rule: "border-[#2A2926]" }
+    : { bg: "bg-white", ink: "text-[#0C0B09]", muted: "text-[#8C8580]", tag: "border-[#D8D2C8] text-[#0C0B09]", rule: "border-[#E4DED4]" };
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 20 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.45, delay: index * 0.06 }}
-    >
-      <button
-        onClick={() => onOpen(project)}
-        className="w-full text-left group border-b border-[#D8D2C8] py-7 hover:bg-[#EDE8DF] transition-colors px-4 -mx-4 rounded-lg"
+    <div ref={ref} className="h-auto lg:h-[calc(100vh-40px)] lg:sticky lg:top-[88px] mb-5 lg:mb-0">
+      <motion.article
+        style={isLg ? { scale, top: `${i * 14}px` } : undefined}
+        className={`relative lg:h-[calc(100vh-120px)] lg:max-h-[720px] origin-top rounded-[26px] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(340px,38%)_1fr] p-2.5 gap-2.5 ${tone.bg} shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.25)]`}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-5 flex-1 min-w-0">
-            <span className="font-mono text-xs text-[#8C8580] shrink-0 mt-1">{project.number} / 07</span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="font-mono text-[10px] text-[#E85D04] uppercase tracking-widest bg-[#E85D04]/10 px-2 py-0.5 rounded">
-                  {project.type}
-                </span>
-              </div>
-              <h3 className="font-display font-bold text-[#0C0B09] text-lg sm:text-xl leading-tight mb-2 group-hover:text-[#E85D04] transition-colors">
-                {project.title}
-              </h3>
-              <p className="font-mono text-xs text-[#8C8580]">{project.metric}</p>
-            </div>
+        {/* Copy */}
+        <div className="flex flex-col p-5 sm:p-7 order-2 lg:order-1">
+          <div className={`flex items-center justify-between font-mono text-xs ${tone.muted}`}>
+            <span>
+              {p.number} / {String(total).padStart(2, "0")}
+            </span>
+            <span>{p.type}</span>
           </div>
-          <div className="shrink-0 w-8 h-8 rounded-full border border-[#D8D2C8] flex items-center justify-center text-[#8C8580] group-hover:bg-[#E85D04] group-hover:border-[#E85D04] group-hover:text-white transition-all mt-1">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+
+          <h3 className={`font-display font-semibold tracking-[-0.03em] text-[44px] sm:text-[56px] leading-none mt-8 ${tone.ink}`}>{p.title}</h3>
+          <p className={`font-mono text-xs mt-3 ${tone.muted}`}>{p.subtitle}</p>
+          <p className={`font-body text-[15px] leading-relaxed mt-6 ${p.dark ? "text-[#BDB6AD]" : "text-[#5E5852]"}`}>{p.summary}</p>
+
+          <div className="flex flex-wrap gap-2 mt-5">
+            {p.tags.map((t) => (
+              <span key={t} className={`font-body text-xs px-3 py-1.5 rounded-full border ${tone.tag}`}>
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex-1 min-h-6" />
+
+          <div className={`border-t pt-5 mt-6 ${tone.rule}`}>
+            <p className="font-display font-semibold text-[#E85D04] text-5xl leading-none tracking-tight">{p.stat}</p>
+            <p className={`font-mono text-xs mt-2 ${tone.muted}`}>{p.statLabel}</p>
+          </div>
+
+          <button
+            onClick={() => onOpen(p)}
+            className={`group self-start mt-6 inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full font-display font-semibold text-sm ${
+              p.dark ? "bg-[#F7F2EA] text-[#0C0B09]" : "bg-[#0C0B09] text-white"
+            }`}
+          >
+            View case study
+            <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:-rotate-45 ${p.dark ? "bg-[#0C0B09] text-white" : "bg-white text-[#0C0B09]"}`}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        {/* Image */}
+        <button
+          onClick={() => onOpen(p)}
+          className="group relative order-1 lg:order-2 rounded-[20px] overflow-hidden aspect-[4/3] lg:aspect-auto"
+          aria-label={`Open ${p.title} case study`}
+        >
+          <motion.div style={{ scale: imgScale }} className="absolute inset-0">
+            <Image
+              src={p.image}
+              alt=""
+              fill
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
+          </motion.div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/10" />
+          <div className="absolute left-5 bottom-5 right-5 flex flex-wrap gap-2">
+            {p.nodeFlow.slice(0, 3).map((n) => (
+              <span key={n} className="font-mono text-[10px] uppercase tracking-wider text-white bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full">
+                {n}
+              </span>
+            ))}
+          </div>
+          <span className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/90 text-[#0C0B09] flex items-center justify-center scale-0 group-hover:scale-100 transition-transform duration-300">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="-rotate-45">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
-          </div>
-        </div>
-      </button>
-    </motion.div>
+          </span>
+        </button>
+      </motion.article>
+    </div>
   );
 }
 
-function Modal({ project, onClose }: { project: typeof projects[0]; onClose: () => void }) {
+function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-[#0C0B09]/60 backdrop-blur-sm" />
       <motion.div
-        initial={{ y: "100%", opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: "100%", opacity: 0 }}
-        transition={{ type: "spring", damping: 32, stiffness: 300 }}
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ duration: 0.55, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 bg-[#F7F2EA] w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl"
+        data-lenis-prevent
+        className="relative z-10 bg-[#F7F2EA] w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-[26px] sm:rounded-[26px]"
       >
-        <div className="sticky top-0 bg-[#F7F2EA] border-b border-[#D8D2C8] px-6 py-4 flex items-center justify-between">
-          <div>
-            <span className="font-mono text-[10px] text-[#E85D04] uppercase tracking-widest">{project.type}</span>
-            <p className="font-mono text-xs text-[#8C8580]">{project.number} / 07</p>
+        <div className="relative h-56 sm:h-72">
+          <Image src={p.image} alt="" fill sizes="768px" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B09]/80 to-transparent" />
+          <div className="absolute left-6 bottom-5">
+            <p className="font-mono text-[11px] text-white/70 uppercase tracking-widest">
+              {p.number} · {p.type}
+            </p>
+            <h2 className="font-display font-semibold text-white text-4xl tracking-tight">{p.title}</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full border border-[#D8D2C8] flex items-center justify-center text-[#8C8580] hover:bg-[#EDE8DF] transition-colors"
-          >
+          <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 flex items-center justify-center text-[#0C0B09] hover:bg-white">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
-          <h2 className="font-display font-black text-[#0C0B09] text-2xl sm:text-3xl leading-tight">
-            {project.title}
-          </h2>
-
+        <div className="p-6 sm:p-8 space-y-7">
           <div>
             <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-2">The situation</p>
-            <p className="font-body text-[#0C0B09] text-sm leading-relaxed">{project.summary}</p>
+            <p className="font-body text-[#0C0B09] leading-relaxed">{p.summary}</p>
           </div>
-
-          {/* Pipeline */}
           <div>
             <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-3">System pipeline</p>
-            <div className="flex flex-wrap gap-2">
-              {project.nodeFlow.map((node, i) => (
-                <div key={node} className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[#0C0B09] bg-[#EDE8DF] border border-[#D8D2C8] px-3 py-1.5 rounded-lg">
-                    {node}
-                  </span>
-                  {i < project.nodeFlow.length - 1 && (
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8C8580" strokeWidth="2">
-                      <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                  )}
-                </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {p.nodeFlow.map((n, i) => (
+                <motion.span
+                  key={n}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 + i * 0.08 }}
+                  className="flex items-center gap-2"
+                >
+                  <span className="font-mono text-xs text-[#0C0B09] bg-white border border-[#D8D2C8] px-3 py-1.5 rounded-lg">{n}</span>
+                  {i < p.nodeFlow.length - 1 && <span className="text-[#E85D04]">→</span>}
+                </motion.span>
               ))}
             </div>
           </div>
-
-          {/* Stack */}
-          <div>
-            <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-3">Stack</p>
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((s) => (
-                <span key={s} className="font-mono text-xs text-[#E85D04] bg-[#E85D04]/10 px-3 py-1.5 rounded-lg border border-[#E85D04]/20">
-                  {s}
-                </span>
-              ))}
+          <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-center bg-white rounded-2xl p-5 border border-[#E4DED4]">
+            <p className="font-display font-semibold text-[#E85D04] text-5xl leading-none">{p.stat}</p>
+            <div>
+              <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-1">Outcomes</p>
+              <p className="font-body text-sm text-[#0C0B09] leading-relaxed">{p.outcomes}</p>
             </div>
           </div>
-
-          {/* Outcomes */}
-          <div className="bg-[#EDE8DF] rounded-xl p-4">
-            <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-2">Outcomes</p>
-            <p className="font-body text-[#0C0B09] text-sm leading-relaxed">{project.outcomes}</p>
-          </div>
-
-          <div className="pt-2 border-t border-[#D8D2C8] flex items-center justify-between">
+          <div className="flex items-center justify-between border-t border-[#D8D2C8] pt-5">
             <p className="font-body text-sm text-[#8C8580]">Want this built for your team?</p>
             <button
-              onClick={() => { onClose(); setTimeout(() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" }), 300); }}
-              className="font-display font-semibold text-sm text-[#E85D04] hover:underline"
+              onClick={() => {
+                onClose();
+                setTimeout(() => scrollToId("#contact"), 350);
+              }}
+              className="group inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 bg-[#0C0B09] text-white font-display font-semibold text-sm rounded-full"
             >
-              Work with me →
+              Work with me <ArrowCircle />
             </button>
           </div>
         </div>
@@ -220,39 +203,36 @@ function Modal({ project, onClose }: { project: typeof projects[0]; onClose: () 
 }
 
 export default function SystemsDeck() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const [openProject, setOpenProject] = useState<typeof projects[0] | null>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: container, offset: ["start start", "end end"] });
+  const [open, setOpen] = useState<Project | null>(null);
 
   return (
-    <>
-      <section ref={ref} id="systems" className="bg-[#F7F2EA] py-16 sm:py-20">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="border-t border-[#D8D2C8] pt-10 mb-10 flex items-baseline justify-between">
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5 }}
-            >
-              <p className="font-mono text-xs text-[#8C8580] uppercase tracking-widest mb-1">Flagship systems</p>
-              <h2 className="font-display font-black text-[#0C0B09] text-3xl sm:text-4xl">
-                Selected work<sup className="font-mono text-sm text-[#8C8580] ml-1 font-normal">(7)</sup>
-              </h2>
-            </motion.div>
-            <span className="font-mono text-xs text-[#8C8580] hidden sm:block">click any to expand</span>
-          </div>
-
-          <div>
-            {projects.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} onOpen={setOpenProject} />
-            ))}
-          </div>
+    <section id="systems" className="bg-[#F1ECE4] py-20 sm:py-28">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="px-2 sm:px-2 mb-12 sm:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <h2 className="font-display font-semibold tracking-[-0.04em] text-[#0C0B09] text-[clamp(48px,8vw,112px)] leading-[0.95]">
+            <SplitReveal text="Selected work" />
+            <sup className="font-mono text-base sm:text-xl text-[#8C8580] font-normal tracking-normal align-super ml-1">(07)</sup>
+          </h2>
+          <FadeUp className="md:max-w-xs md:text-right">
+            <p className="font-body text-[15px] text-[#5E5852] leading-relaxed">
+              Seven systems across five Founder&apos;s Offices — each built from a blank page and still running.
+            </p>
+            <a href="#experience" className="inline-block mt-3 font-display font-semibold text-sm text-[#0C0B09] underline underline-offset-4 decoration-[#E85D04]">
+              Full experience
+            </a>
+          </FadeUp>
         </div>
-      </section>
 
-      <AnimatePresence>
-        {openProject && <Modal project={openProject} onClose={() => setOpenProject(null)} />}
-      </AnimatePresence>
-    </>
+        <div ref={container} className="relative">
+          {projects.map((p, i) => (
+            <Card key={p.number} p={p} i={i} total={projects.length} progress={scrollYProgress} onOpen={setOpen} />
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>{open && <Modal p={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+    </section>
   );
 }

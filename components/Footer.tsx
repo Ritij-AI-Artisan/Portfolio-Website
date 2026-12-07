@@ -1,115 +1,141 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import Link from "next/link";
+import { SplitReveal, FadeUp, ArrowCircle, EASE } from "./anim";
+import { scrollToId } from "./SmoothScroll";
+
+const EMAIL = "ritijsrivastava@icloud.com";
 
 export default function Footer() {
+  const nameRef = useRef(null);
+  const nameIn = useInView(nameRef, { once: true, margin: "-40px" });
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <footer className="bg-[#111110] overflow-hidden">
-      {/* Big name */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-6">
-        <p
-          className="font-display font-black text-[#1C1B19] uppercase leading-none select-none"
-          style={{ fontSize: "clamp(60px, 20vw, 220px)" }}
-        >
-          Ritij
-        </p>
-      </div>
+    <>
+      {/* Closing CTA */}
+      <section className="bg-[#F7F2EA] pt-20 pb-24 sm:pt-28 sm:pb-32">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 text-center">
+          <h2 className="font-display font-semibold tracking-[-0.04em] text-[#0C0B09] text-[clamp(40px,7vw,104px)] leading-[0.98] max-w-[16ch] mx-auto">
+            <SplitReveal text="Your next revenue system starts with one short email." accent={["email"]} />
+          </h2>
+          <FadeUp delay={0.2} className="mt-10 flex flex-col items-center gap-4">
+            <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-3 pl-6 pr-1.5 py-1.5 bg-[#0C0B09] text-white font-display font-semibold rounded-full hover:shadow-[0_14px_40px_-12px_rgba(232,93,4,0.7)] transition-shadow">
+              Write to me <ArrowCircle size={36} />
+            </a>
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-[#5E5852]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2BB673]" /> Available now · US &amp; UK hours
+            </span>
+          </FadeUp>
+        </div>
+      </section>
 
-      {/* Links row */}
-      <div className="border-t border-[#2A2926]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+      <footer className="bg-[#111110] text-[#F7F2EA] rounded-t-[28px] overflow-hidden">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-12">
             <div>
-              <p className="font-mono text-[10px] text-[#4A4844] uppercase tracking-widest mb-3">Navigate</p>
-              <div className="flex flex-col gap-2">
-                {[
-                  { label: "Work", href: "#systems" },
-                  { label: "Experience", href: "#experience" },
-                  { label: "Stack", href: "#stack" },
-                  { label: "Contact", href: "#contact" },
-                ].map((l) => (
-                  <button
-                    key={l.href}
-                    onClick={() => document.querySelector(l.href)?.scrollIntoView({ behavior: "smooth" })}
-                    className="text-left font-body text-sm text-[#8C8580] hover:text-[#F7F2EA] transition-colors"
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
+              <p className="font-mono text-[11px] text-[#8C8580] uppercase tracking-widest mb-4">Say hello</p>
+              <button onClick={copy} className="group flex items-center gap-4 text-left">
+                <span className="font-display font-semibold tracking-tight text-[clamp(24px,3.6vw,48px)] leading-tight break-all group-hover:text-[#E85D04] transition-colors">
+                  {copied ? "Copied to clipboard ✓" : EMAIL}
+                </span>
+                <ArrowCircle size={40} />
+              </button>
+              <p className="mt-6 inline-flex items-center gap-2 font-body text-sm text-[#F7F2EA]">
+                <span className="w-2 h-2 rounded-full bg-[#2BB673]" /> Available for full-time roles
+              </p>
+              <p className="font-body text-sm text-[#8C8580] mt-1">Remote · overlapping US &amp; UK hours</p>
             </div>
 
-            <div>
-              <p className="font-mono text-[10px] text-[#4A4844] uppercase tracking-widest mb-3">Role</p>
-              <div className="flex flex-col gap-2">
-                {["GTM Engineer", "AI Automation", "Revenue Ops", "Founder's Office"].map((r) => (
-                  <span key={r} className="font-body text-sm text-[#8C8580]">{r}</span>
-                ))}
+            <div className="grid grid-cols-3 gap-6">
+              <div>
+                <p className="font-mono text-[11px] text-[#8C8580] uppercase tracking-widest mb-4">Site</p>
+                <ul className="space-y-2">
+                  {[
+                    ["Work", "#systems"],
+                    ["Services", "#services"],
+                    ["About", "#about"],
+                    ["Résumé", "#experience"],
+                  ].map(([l, h]) => (
+                    <li key={h}>
+                      <button onClick={() => scrollToId(h)} className="font-body text-sm hover:text-[#E85D04] transition-colors">
+                        {l}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-
-            <div>
-              <p className="font-mono text-[10px] text-[#4A4844] uppercase tracking-widest mb-3">Connect</p>
-              <div className="flex flex-col gap-2">
-                <Link
-                  href="https://www.linkedin.com/in/ritij-srivastava/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-body text-sm text-[#8C8580] hover:text-[#F7F2EA] transition-colors"
-                >
-                  LinkedIn
-                </Link>
-                <Link
-                  href="mailto:ritijsrivastava@icloud.com"
-                  className="font-mono text-xs text-[#8C8580] hover:text-[#F7F2EA] transition-colors break-all"
-                >
-                  ritijsrivastava@icloud.com
-                </Link>
-                <Link
-                  href="https://wa.me/918299014156"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-[#8C8580] hover:text-[#F7F2EA] transition-colors"
-                >
-                  +91 82990 14156
-                </Link>
+              <div>
+                <p className="font-mono text-[11px] text-[#8C8580] uppercase tracking-widest mb-4">Role</p>
+                <ul className="space-y-2 font-body text-sm">
+                  {["GTM engineer", "AI automation", "Revenue ops", "Founder's Office"].map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
               </div>
-            </div>
-
-            <div>
-              <p className="font-mono text-[10px] text-[#4A4844] uppercase tracking-widest mb-3">Download</p>
-              <Link
-                href="/Resume-Ritij.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="inline-flex items-center gap-2 font-body text-sm text-[#8C8580] hover:text-[#E85D04] transition-colors"
-              >
-                Resume PDF
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-              </Link>
+              <div>
+                <p className="font-mono text-[11px] text-[#8C8580] uppercase tracking-widest mb-4">Follow</p>
+                <ul className="space-y-2 font-body text-sm">
+                  <li>
+                    <Link href="https://www.linkedin.com/in/ritij-srivastava/" target="_blank" rel="noopener noreferrer" className="hover:text-[#E85D04] transition-colors">
+                      LinkedIn
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="https://wa.me/918299014156" target="_blank" rel="noopener noreferrer" className="hover:text-[#E85D04] transition-colors">
+                      WhatsApp
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/Resume-Ritij.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-[#E85D04] transition-colors">
+                      Résumé PDF
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="border-t border-[#2A2926]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between">
-          <span className="font-mono text-[10px] text-[#4A4844]">
-            Ritij Srivastava · GTM Engineer & AI Systems Builder
-          </span>
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="font-mono text-[10px] text-[#4A4844] hover:text-[#8C8580] transition-colors"
-          >
+          <div className="border-t border-[#2A2926] mt-14" />
+        </div>
+
+        {/* Giant name */}
+        <div ref={nameRef} className="px-3 sm:px-6 overflow-hidden" aria-hidden>
+          <p className="font-display font-bold tracking-[-0.06em] leading-[0.78] text-[38vw] flex justify-center select-none pt-6">
+            {"Ritij".split("").map((ch, i) => (
+              <span key={i} className="inline-block overflow-hidden">
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: "100%" }}
+                  animate={nameIn ? { y: 0 } : {}}
+                  transition={{ duration: 1, ease: EASE, delay: i * 0.07 }}
+                >
+                  {ch}
+                </motion.span>
+              </span>
+            ))}
+          </p>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between font-body text-xs text-[#8C8580]">
+          <span>© Ritij Srivastava. GTM engineer &amp; AI systems builder.</span>
+          <button onClick={() => scrollToId("#top")} className="hover:text-[#F7F2EA] transition-colors">
             Back to top ↑
           </button>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

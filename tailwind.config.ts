@@ -20,6 +20,14 @@ const config: Config = {
         "dark-surface": "#1C1B19",
         "dark-border": "#2A2926",
       },
+      keyframes: {
+        breathe: { "0%,100%": { transform: "scale(1)", opacity: "0.7" }, "50%": { transform: "scale(1.25)", opacity: "1" } },
+        marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
+      },
+      animation: {
+        breathe: "breathe 6s ease-in-out infinite",
+        marquee: "marquee 40s linear infinite",
+      },
       fontFamily: {
         display: ["var(--font-space-grotesk)", "sans-serif"],
         body: ["var(--font-plus-jakarta)", "sans-serif"],

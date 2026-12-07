@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
+import { SplitReveal, FadeUp, ArrowCircle, EASE } from "./anim";
 
 const roles = [
   {
@@ -120,7 +122,7 @@ function RoleCard({ role, index }: { role: typeof roles[0]; index: number }) {
     >
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left py-5 hover:bg-[#EDE8DF] transition-colors px-4 -mx-4 rounded-lg flex items-start gap-4"
+        className="w-full text-left py-5 flex items-start gap-4 group"
       >
         <div className="w-9 h-9 rounded-lg bg-[#EDE8DF] border border-[#D8D2C8] overflow-hidden shrink-0 relative mt-0.5">
           <Image src={role.logo} alt={role.company} fill className="object-contain p-1" />
@@ -133,14 +135,12 @@ function RoleCard({ role, index }: { role: typeof roles[0]; index: number }) {
             </span>
           </div>
           <p className="font-body text-sm text-[#8C8580]">{role.role}</p>
-          <p className="font-mono text-xs text-[#8C8580] mt-1">{role.period} · {role.location}</p>
+          <p className="font-mono text-xs text-[#8C8580] mt-1">{role.location}</p>
         </div>
-        <svg
-          width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C8580" strokeWidth="2"
-          className={`shrink-0 mt-1 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        <span className="hidden sm:block font-mono text-xs text-[#8C8580] shrink-0 mt-1">{role.period}</span>
+        <span className={`shrink-0 w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-300 ${open ? "rotate-45 bg-[#E85D04] border-[#E85D04] text-white" : "border-[#D8D2C8] text-[#0C0B09]"}`}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
+        </span>
       </button>
 
       <AnimatePresence initial={false}>
@@ -167,84 +167,97 @@ function RoleCard({ role, index }: { role: typeof roles[0]; index: number }) {
   );
 }
 
+
 export default function CareerTimeline() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
   const [eduOpen, setEduOpen] = useState(false);
 
   return (
-    <section ref={ref} id="experience" className="bg-[#F7F2EA] py-16 sm:py-20">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="border-t border-[#D8D2C8] pt-10 mb-10">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-          >
-            <p className="font-mono text-xs text-[#8C8580] uppercase tracking-widest mb-1">Career</p>
-            <h2 className="font-display font-black text-[#0C0B09] text-3xl sm:text-4xl">Experience</h2>
-          </motion.div>
+    <section id="experience" className="bg-[#F7F2EA] py-20 sm:py-28">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="mb-12 sm:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <h2 className="font-display font-semibold tracking-[-0.04em] text-[#0C0B09] text-[clamp(48px,7.5vw,104px)] leading-[0.95]">
+            <SplitReveal text="My résumé" />
+          </h2>
+          <FadeUp className="md:max-w-xs md:text-right">
+            <p className="font-body text-[15px] text-[#5E5852] leading-relaxed">
+              The short version: roles, education and what shipped. Tap any role for detail.
+            </p>
+          </FadeUp>
         </div>
 
-        <div className="mb-10">
-          {roles.map((role, i) => (
-            <RoleCard key={role.company} role={role} index={i} />
-          ))}
-        </div>
-
-        {/* Education */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
-          <p className="font-mono text-xs text-[#8C8580] uppercase tracking-widest mb-4">Education</p>
-          <div className="border border-[#D8D2C8] rounded-2xl overflow-hidden">
-            <button
-              onClick={() => setEduOpen(!eduOpen)}
-              className="w-full text-left p-5 hover:bg-[#EDE8DF] transition-colors flex items-start gap-4"
-            >
-              <div className="w-10 h-10 rounded-lg bg-[#EDE8DF] border border-[#D8D2C8] overflow-hidden shrink-0 relative">
-                <Image src={education.logo} alt={education.school} fill className="object-contain p-1.5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-display font-bold text-[#0C0B09] text-base leading-tight">{education.degree}</p>
-                <p className="font-body text-sm text-[#8C8580] mt-0.5">{education.school}</p>
-                <p className="font-mono text-xs text-[#8C8580] mt-1">{education.period}</p>
-                <p className="font-mono text-xs text-[#E85D04] mt-1 font-semibold">{education.cgpa}</p>
-              </div>
-              <svg
-                width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C8580" strokeWidth="2"
-                className={`shrink-0 mt-1 transition-transform duration-200 ${eduOpen ? "rotate-180" : ""}`}
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-
-            <AnimatePresence initial={false}>
-              {eduOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="overflow-hidden"
-                >
-                  <div className="border-t border-[#D8D2C8] px-5 py-4">
-                    <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mb-3">Relevant coursework</p>
-                    <div className="flex flex-wrap gap-2">
-                      {education.courses.map((c) => (
-                        <span key={c} className="font-mono text-xs text-[#8C8580] bg-[#EDE8DF] border border-[#D8D2C8] px-3 py-1.5 rounded-lg">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,38%)_1fr] gap-8 lg:gap-14 items-start">
+          <FadeUp className="lg:sticky lg:top-28">
+            <div className="bg-[#111110] rounded-[26px] p-7 sm:p-9 text-[#F7F2EA] relative overflow-hidden">
+              <div className="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-[#E85D04]/25 blur-3xl animate-breathe" />
+              <p className="relative font-mono text-[11px] text-[#8C8580] tracking-widest">Ritij Srivastava</p>
+              <p className="relative font-display font-semibold text-[28px] sm:text-[34px] leading-[1.08] tracking-tight mt-4">
+                GTM engineer building revenue systems for founders, end to end.
+              </p>
+              <div className="relative grid grid-cols-3 gap-4 mt-10 border-t border-[#2A2926] pt-6">
+                {[
+                  ["5×", "Founder's Office"],
+                  ["2+", "years shipping"],
+                  ["8.46", "CGPA, VIT"],
+                ].map(([n, l]) => (
+                  <div key={l}>
+                    <p className="font-display font-semibold text-2xl text-[#E85D04]">{n}</p>
+                    <p className="font-mono text-[10px] text-[#8C8580] uppercase tracking-wider mt-1">{l}</p>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                ))}
+              </div>
+              <Link
+                href="/Resume-Ritij.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative mt-10 flex items-center justify-between pl-5 pr-1.5 py-1.5 bg-[#F7F2EA] text-[#0C0B09] font-display font-semibold text-sm rounded-full"
+              >
+                Download CV
+                <ArrowCircle />
+              </Link>
+              <p className="relative font-mono text-[10px] text-[#8C8580] uppercase tracking-widest mt-4">PDF · 1 page · India · Remote</p>
+            </div>
+          </FadeUp>
+
+          <div>
+            <div className="border-t border-[#0C0B09]">
+              {roles.map((role, i) => (
+                <RoleCard key={role.company} role={role} index={i} />
+              ))}
+            </div>
+
+            <FadeUp className="mt-10">
+              <p className="font-mono text-xs text-[#8C8580] uppercase tracking-widest mb-4">Education</p>
+              <div className="border border-[#D8D2C8] rounded-2xl overflow-hidden bg-white">
+                <button onClick={() => setEduOpen(!eduOpen)} className="w-full text-left p-5 hover:bg-[#F7F2EA] transition-colors flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#EDE8DF] border border-[#D8D2C8] overflow-hidden shrink-0 relative">
+                    <Image src={education.logo} alt={education.school} fill sizes="40px" className="object-contain p-1.5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-display font-bold text-[#0C0B09] text-base leading-tight">{education.degree}</p>
+                    <p className="font-body text-sm text-[#8C8580] mt-0.5">{education.school}</p>
+                    <p className="font-mono text-xs text-[#8C8580] mt-1">
+                      {education.period} · <span className="text-[#E85D04] font-semibold">{education.cgpa}</span>
+                    </p>
+                  </div>
+                  <span className={`shrink-0 w-7 h-7 rounded-full border border-[#D8D2C8] flex items-center justify-center text-[#0C0B09] transition-transform duration-300 ${eduOpen ? "rotate-45 bg-[#E85D04] border-[#E85D04] text-white" : ""}`}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {eduOpen && (
+                    <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+                      <div className="border-t border-[#D8D2C8] px-5 py-4 flex flex-wrap gap-2">
+                        {education.courses.map((c) => (
+                          <span key={c} className="font-mono text-xs text-[#5E5852] bg-[#F7F2EA] border border-[#D8D2C8] px-3 py-1.5 rounded-lg">{c}</span>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </FadeUp>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
