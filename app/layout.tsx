@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Ritij Srivastava — GTM Engineer & AI Systems Builder",
+  description:
+    "I build automated outbound engines, n8n/AI workflows, and HubSpot revenue pipelines from scratch that run without babysitting.",
+  keywords: [
+    "GTM Engineer",
+    "AI Systems Builder",
+    "HubSpot CRM",
+    "n8n Automation",
+    "Revenue Operations",
+    "Outbound Automation",
+    "Ritij Srivastava",
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body
+        className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} font-body antialiased bg-canvas text-text-primary overflow-x-hidden`}
+      >
+        {children}
+      </body>
+    </html>
+  );
+}
