@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode, type ElementType } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
@@ -133,4 +133,28 @@ export function ImageTrail({ images, children, className = "" }: { images: strin
   );
 }
 
-export const IMG = (id: string, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
+export function Magnetic({ children, strength = 0.3, className = "" }: { children: ReactNode; strength?: number; className?: string }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
+
+  const onMove = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * strength);
+    y.set((e.clientY - (r.top + r.height / 2)) * strength);
+  };
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.span style={{ x: sx, y: sy }} onMouseMove={onMove} onMouseLeave={reset} className={`inline-flex ${className}`}>
+      {children}
+    </motion.span>
+  );
+}
+
+export const IMG =(id: string, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;

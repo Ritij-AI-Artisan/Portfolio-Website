@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import Effects from "@/components/Effects";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -50,6 +51,7 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} font-body antialiased bg-[#F7F2EA] text-[#0C0B09]`}
       >
         {children}
+        <Effects />
       </body>
     </html>
   );

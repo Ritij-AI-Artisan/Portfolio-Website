@@ -46,3 +46,9 @@ html.lenis, html.lenis body { height: auto; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tactile press feedback on every button/link. Uses the standalone `scale`
+   property so it composes with existing transforms and never shifts layout. */
+@media (prefers-reduced-motion: no-preference) {
+  button:active, a[href]:active { scale: 0.96; }
+}

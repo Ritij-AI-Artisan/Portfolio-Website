@@ -66,20 +66,33 @@ export default function Navbar() {
             className={`hidden md:flex pointer-events-auto items-center gap-1 rounded-full transition-all duration-500 ${
               scrolled
                 ? "absolute left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] px-1.5 py-1.5"
-                : "ml-auto lg:mr-2 px-0 py-0"
+                : // Hero card is 36% (xl: 34%) of the section's content box with 32px inner padding.
+                  "ml-auto lg:absolute lg:right-[44px] lg:w-[calc(0.36*(100vw-24px)-64px)] xl:w-[calc(0.34*(100vw-24px)-64px)] lg:justify-between px-0 py-0"
             }`}
           >
-            {navLinks.map((link) => (
-              <button
-                key={link.href}
-                onClick={() => go(link.href)}
-                className={`relative px-3.5 py-1.5 rounded-full font-body text-sm font-medium transition-colors ${
-                  scrolled ? "text-[#0C0B09] hover:bg-[#EDE8DF]" : "text-white lg:text-[#0C0B09] hover:text-[#E85D04]"
-                }`}
-              >
-                {link.label}
-              </button>
-            ))}
+            {navLinks.map((link) => {
+              const stack = !scrolled && link.href === "/book";
+              return (
+                <button
+                  key={link.href}
+                  onClick={() => go(link.href)}
+                  aria-label={link.label}
+                  className={`relative py-1.5 rounded-full font-body text-sm font-medium transition-colors ${
+                    scrolled
+                      ? "px-3.5 text-[#0C0B09] hover:bg-[#EDE8DF]"
+                      : "px-3.5 lg:px-0 text-white lg:text-[#0C0B09] hover:text-[#E85D04]"
+                  } ${stack ? "lg:text-left lg:leading-[1.15]" : ""}`}
+                >
+                  {stack ? (
+                    <>
+                      <span className="lg:block">Book a</span> <span className="lg:block">call</span>
+                    </>
+                  ) : (
+                    link.label
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-3 pointer-events-auto">

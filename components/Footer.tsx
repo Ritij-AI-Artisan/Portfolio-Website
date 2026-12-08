@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
-import { SplitReveal, FadeUp, ArrowCircle, EASE } from "./anim";
+import { SplitReveal, FadeUp, ArrowCircle, EASE, Magnetic } from "./anim";
 import { scrollToId } from "./SmoothScroll";
 
 const EMAIL = "ritij.sri@ritij.in";
@@ -32,9 +32,11 @@ export default function Footer() {
             <SplitReveal text="Your next revenue system starts with one short email." accent={["email"]} />
           </h2>
           <FadeUp delay={0.2} className="mt-10 flex flex-col items-center gap-4">
+            <Magnetic strength={0.35}>
             <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-3 pl-6 pr-1.5 py-1.5 bg-[#0C0B09] text-white font-display font-semibold rounded-full hover:shadow-[0_14px_40px_-12px_rgba(232,93,4,0.7)] transition-shadow">
               Write to me <ArrowCircle size={36} />
             </a>
+            </Magnetic>
             <span className="inline-flex items-center gap-2 font-mono text-xs text-[#5E5852]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#2BB673]" /> Available now · US &amp; UK hours
             </span>

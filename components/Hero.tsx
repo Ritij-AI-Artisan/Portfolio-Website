@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { EASE, introDelay, ArrowCircle } from "./anim";
+import { EASE, introDelay, ArrowCircle, Magnetic } from "./anim";
 import { scrollToId } from "./SmoothScroll";
 
 const logos = ["mitigata", "urbanmatch", "prodg", "zarplabs"];
@@ -102,6 +102,7 @@ export default function Hero() {
           </motion.div>
 
           <motion.div {...up(0.38)} className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
+            <Magnetic>
             <button
               onClick={() => scrollToId("#systems")}
               className="group inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 bg-white text-[#0C0B09] font-display font-semibold text-sm rounded-full hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-shadow"
@@ -109,6 +110,7 @@ export default function Hero() {
               View my work
               <ArrowCircle />
             </button>
+            </Magnetic>
             <button
               onClick={() => scrollToId("#contact")}
               className="relative font-display font-semibold text-sm text-white after:absolute after:left-0 after:-bottom-1 after:h-px after:w-full after:bg-white after:origin-right after:scale-x-100 hover:after:scale-x-0 after:transition-transform"
