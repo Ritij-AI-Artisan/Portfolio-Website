@@ -1,7 +1,6 @@
 "use client";
 
-import { SplitReveal, FadeUp, ImageTrail } from "./anim";
-import { projects } from "@/lib/data";
+import { SplitReveal, FadeUp } from "./anim";
 
 const platforms = [
   { name: "n8n", note: "workflows" },
@@ -33,12 +32,10 @@ export default function Intro() {
   return (
     <section id="intro" className="bg-[#F7F2EA] pt-24 sm:pt-32 pb-16 sm:pb-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <ImageTrail images={projects.map((p) => p.image)}>
-          <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.02] text-[clamp(36px,6.4vw,92px)] max-w-[15ch] sm:max-w-none">
-            <SplitReveal text="Most revenue leaks between the first signal and the first call." className="text-[#0C0B09]" />{" "}
-            <SplitReveal text="I build the systems that close the gap." className="text-[#8C8580]" delay={0.3} />
-          </h2>
-        </ImageTrail>
+        <h2 className="font-display font-semibold tracking-[-0.035em] leading-[1.02] text-[clamp(36px,6.4vw,92px)] max-w-[15ch] sm:max-w-none">
+          <SplitReveal text="Most revenue leaks between the first signal and the first call." className="text-[#0C0B09]" wobble />{" "}
+          <SplitReveal text="I build the systems that close the gap." className="text-[#8C8580]" delay={0.3} wobble />
+        </h2>
 
         <FadeUp delay={0.15} className="flex flex-wrap gap-2.5 mt-10 sm:mt-14">
           {platforms.map((p) => (
