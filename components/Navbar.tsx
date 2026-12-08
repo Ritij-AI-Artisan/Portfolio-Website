@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { EASE, introDelay, ArrowCircle } from "./anim";
 import { scrollToId } from "./SmoothScroll";
 
@@ -12,12 +13,14 @@ const navLinks = [
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
+  { label: "Book a call", href: "/book" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [base] = useState(introDelay);
+  const router = useRouter();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.6);
@@ -28,6 +31,10 @@ export default function Navbar() {
 
   const go = (href: string) => {
     setMenuOpen(false);
+    if (href.startsWith("/")) {
+      router.push(href);
+      return;
+    }
     setTimeout(() => scrollToId(href), menuOpen ? 250 : 0);
   };
 

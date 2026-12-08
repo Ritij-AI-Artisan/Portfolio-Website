@@ -24,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.ritij.in"),
   title: "Ritij Srivastava — GTM Engineer & AI Systems Builder",
   description:
     "I build automated outbound engines, n8n/AI workflows, and HubSpot revenue pipelines from scratch that run without babysitting.",
